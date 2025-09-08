@@ -1,7 +1,6 @@
 CXX = g++
 CXXFLAGS = -Wall --std=c++17
 
-
 comp_test_creature: test_creature.cpp creature.cpp catch_amalgamated.cpp
 	$(CXX) $(CXXFLAGS) test_creature.cpp creature.cpp catch_amalgamated.cpp -o test_creature.o
 
@@ -37,6 +36,20 @@ comp_test_simulation: test_simulation.cpp simulation.cpp team.cpp creature.cpp b
 
 test_simulation: comp_test_simulation
 	./test_simulation.o
+
+# --- NOWE KLASY ---
+
+comp_test_wolf: test_wolf.cpp wolf.cpp creature.cpp catch_amalgamated.cpp
+	$(CXX) $(CXXFLAGS) test_wolf.cpp wolf.cpp creature.cpp catch_amalgamated.cpp -o test_wolf.o
+
+test_wolf: comp_test_wolf
+	./test_wolf.o
+
+comp_test_werewolf: test_werewolf.cpp werewolf.cpp creature.cpp human.cpp wolf.cpp catch_amalgamated.cpp
+	$(CXX) $(CXXFLAGS) test_werewolf.cpp werewolf.cpp creature.cpp human.cpp wolf.cpp catch_amalgamated.cpp -o test_werewolf.o
+
+test_werewolf: comp_test_werewolf
+	./test_werewolf.o
 
 clean:
 	rm -f main *.o
