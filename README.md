@@ -17,25 +17,77 @@
 
 ## Diagram i klasy
 
-Zaimplementowane klasy (zgodnie z diagramem z zadania):
+Creature (abstrakcyjna, wirtualna baza)
 
-Creature (klasa abstrakcyjna) — nazwa, zdrowie bieżące i maksymalne, podstawowe API:
+Wspólne pole i API:
 
+nazwa, bieżące i maksymalne zdrowie
 decreaseHealth(int), isAlive(), getHealthPercentage(), getHealth(), getMaxHealth()
+introduce() – bazowy fragment wypowiedzi, podklasy powinny go wywoływać
+toString() – reprezentacja tekstowa
+czysto wirtualne: getAttack(), getDefense(), getSpecies(), attack(Creature*)
 
-introduce() (bazowa część wprowadzenia; podklasy ją wywołują)
+Bat : virtual Creature
 
-attack(Creature*) (czysto wirtualna)
+pola: wingSpan, flightSpeed
+metody: changeFlightSpeed(int), własne attack()
+introduce() dopisuje informację o skrzydłach i prędkości
+toString() wg testów używany też wewnątrz Vampire::toString(
+Human : virtual Creature
+pola: occupation, bornYear
+metody: getAge() (liczone względem roku testowego), proste attack()
+introduce() dopisuje zawód i wiek
+formaty introduce()/toString() zgodne z testami
 
-Bat : virtual Creature — skrzydła i prędkość lotu, zmiana prędkości, własny attack().
+Vampire : Human, Bat (wspólna wirtualna baza Creature)
 
-Human : virtual Creature — zawód/człowiek; prosty attack().
+konstruktor inicjalizuje wirtualną bazę Creature(name, 1000)
+oraz część Human(name, title, 1897) (zawód=title, rok=1897)
+introduce() – kolejność wymagana przez testy:
+    Human::introduce()
+    Bat::introduce()
+    linia: I am a vampire.
+attack() – finisher tylko na ludziach: jeśli przeciwnik to Human i ma <50% HP → zadaj tyle, by go dobić; w pozostałych przypadkach zadaj 10 obrażeń
+toString(): Vampire(Creature(...), Human(...), Bat(...))
 
-Vampire : Human, Bat — dziedziczenie wielobazowe (wspólna wirtualna baza Creature).
+Team
 
-Team — wektor wskaźników do Creature, atak między drużynami.
+przechowuje std::vector<Creature*>
+add(Creature*), isAlive(), firstAlive()
 
-Simulation — posiada dwie drużyny, potrafi wykonywać rundy i całą symulację.
+pod testy:
+getLivingCreatures() – wektor żywych
+getDefender() – żywy o najwyższej obronie
+attack(Team*) – firstAlive() z tej drużyny atakuje getDefender() z drużyny przeciwnej
+toString() w formie jednowierszowej:
+Team(item1, item2, ..., ) (z przecinkiem i spacją przed ) – dokładnie jak w teście)
+
+Simulation
+
+przechowuje referencje do dwóch drużyn
+executeRound() – wykonuje jedną rundę (A atakuje B, potem B atakuje A, o ile żyją)
+isOver() – koniec, gdy przynajmniej jedna drużyna nie żyje
+getWinner() – wskaźnik do zwycięskiej drużyny
+Dodatkowe klasy (rozszerzenie zadania)
+
+Wolf : virtual Creature
+
+bazowa klasa „wilka” używana przez wilkołaka
+proste attack() (stałe obrażenia), introduce(), toString()
+wartości ataku/obrony są używane przez wilkołaka w nocy
+
+Werewolf : Human, Wolf
+
+forma zmienna: dzień (ludzka) / noc (wilcza)
+startuje w dzień (forma ludzka)
+transform() – przełącza dzień/noc
+
+wg testów:
+
+    w dzień: getAttack() == 3, getDefense() == 2 (logika jak Human)
+    w nocy: getAttack() == 8, getDefense() jak w Wolf
+
+introduce() i attack() delegują do odpowiedniej formy
 
 ## Test
 Aby uruchomić testy jednostkowe, wykonaj komendę w termnalu:
@@ -47,7 +99,12 @@ make test_human
 make test_vampire
 make test_team
 make test_simulation
+make test_wolf
+make test_werewolf
 ```
+### Czyszczenie
+make clean 
+
 ## Odpalenie ponowne bez rekompilacji
 ```bash
 ./test_creautre
@@ -56,4 +113,6 @@ make test_simulation
 ./test_vampire
 ./test_team
 ./test_simulation
+./test_wolf
+./test_werewolf
 ```

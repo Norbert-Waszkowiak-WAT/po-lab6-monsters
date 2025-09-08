@@ -1,23 +1,19 @@
 #pragma once
-#include <string>
-#include <iostream>
 #include "human.h"
 #include "bat.h"
+#include <string>
 
 class Vampire : public Human, public Bat {
+    std::string _title;
+
 public:
-    // Human ma 100 HP, Bat 40 HP, a Vampire w testach ma 1000 HP i rok 1897
-    Vampire(std::string name, std::string occupation, int wingSpan, int flightSpeed)
-        : Creature(name, 1000),        
-          Human(name, occupation, 1897),
-          Bat(name, wingSpan, flightSpeed) {}
+    Vampire(const std::string& name, const std::string& title, int wingSpan, int flightSpeed);
 
-    void introduce() override;                
+    int getAttack()  const override;
+    int getDefense() const override;
+    std::string getSpecies() const override { return "Vampire"; }
+
+    void introduce() override;
+    std::string toString() override;
     void attack(Creature* opponent) override;
-
-    std::string toString() override {
-        return "Vampire(" + Creature::toString() + ", "
-                         + Human::toString() + ", "
-                         + Bat::toString() + ")";
-    }
 };

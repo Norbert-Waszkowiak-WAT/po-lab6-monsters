@@ -1,32 +1,23 @@
-
 #pragma once
-#include <string>
 #include "creature.h"
+#include <string>
 
 class Human : public virtual Creature {
-private:
-    std::string _occupation{};
-    int _bornYear{0};
+    std::string _occupation;
+    int _birthYear = 0;
 
 public:
-    Human(std::string name, std::string occupation, int bornYear)
-        : Creature(std::move(name), 100), _occupation(std::move(occupation)), _bornYear(bornYear) {}
+    explicit Human(const std::string& name);
+    Human(const std::string& name, const std::string& occupation, int birthYear);
 
-    int getAge() const { return 2025 - _bornYear; }
+    // Wiek = bieżący rok - birthYear (0, jeśli brak)
+    int getAge() const;
 
-    void introduce() override {
-        Creature::introduce();
-        std::cout << "I am a " << _occupation << " and I am " << getAge() << " years old.\n";
-    }
+    int getAttack()  const override;
+    int getDefense() const override;
+    std::string getSpecies() const override { return "Human"; }
 
-    void attack(Creature* opponent) override {
-        if (!opponent) return;
-        opponent->decreaseHealth(10);
-    }
-
-    std::string toString() override {
-        return "Human(" + Creature::toString()
-             + ", occupation: " + _occupation
-             + ", bornYear: " + std::to_string(_bornYear) + ")";
-    }
+    void introduce() override;        // bez const
+    std::string toString() override;  // bez const
+    void attack(Creature* opponent) override;
 };

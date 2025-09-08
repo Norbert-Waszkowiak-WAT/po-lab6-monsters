@@ -2,25 +2,26 @@
 #include "team.h"
 
 class Simulation {
-private:
     Team* _a;
     Team* _b;
+    int   _round = 0;
 
 public:
+    // obsługa zarówno referencji, jak i wskaźników (testy podają wskaźniki)
+    Simulation(Team& a, Team& b) : _a(&a), _b(&b) {}
     Simulation(Team* a, Team* b) : _a(a), _b(b) {}
+
+    const Team& teamA() const { return *_a; }
+    const Team& teamB() const { return *_b; }
 
     bool isOver() const { return !_a->isAlive() || !_b->isAlive(); }
 
-    void executeRound() {
-        if (isOver()) return;
-        _a->attack(_b);
-        if (!_b->isAlive()) return;
-        _b->attack(_a);
-    }
+    // prosta runda: pierwszy żywy z A atakuje pierwszego żywego z B, potem rewanż jeśli przeciwnik żyje
+    void executeRound();
 
-    Team* getWinner() {
-        if (_a->isAlive() && !_b->isAlive()) return _a;
-        if (_b->isAlive() && !_a->isAlive()) return _b;
-        return nullptr;
+    // zwycięzca = drużyna, która jeszcze żyje (albo nullptr gdy walka się nie skończyła)
+    Team* getWinner() const {
+        if (!isOver()) return nullptr;
+        return _a->isAlive() ? _a : _b;
     }
 };

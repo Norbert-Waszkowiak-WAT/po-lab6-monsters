@@ -4,46 +4,56 @@
 #include "creature.h"
 
 class Team {
-private:
-    std::vector<Creature*> _creatures;
+    std::vector<Creature*> _members;
 
 public:
-    void add(Creature* c) { _creatures.push_back(c); }
+    Team() = default;
 
-    std::vector<Creature*> getLivingCreatures() {
-        std::vector<Creature*> out;
-        for (auto* c : _creatures) if (c->isAlive()) out.push_back(c);
-        return out;
-    }
+    void add(Creature* c) { if (c) _members.push_back(c); }
 
-    Creature* getDefender() {
-        for (auto* c : _creatures) if (c->isAlive()) return c;
-        return nullptr;
-    }
-
-    bool isAlive() {
-        for (auto* c : _creatures) if (c->isAlive()) return true;
+    // Czy drużyna ma choć jednego żywego członka?
+    bool isAlive() const {
+        for (auto* c : _members) if (c && c->isAlive()) return true;
         return false;
     }
 
+    // Pierwszy żywy stwór (albo nullptr)
+    Creature* firstAlive() const {
+        for (auto* c : _members) if (c && c->isAlive()) return c;
+        return nullptr;
+    }
+
+    // Nowe: wszyscy żywi członkowie
+    std::vector<Creature*> getLivingCreatures() const {
+        std::vector<Creature*> out;
+        out.reserve(_members.size());
+        for (auto* c : _members) if (c && c->isAlive()) out.push_back(c);
+        return out;
+    }
+
+    // Nowe: obrońca — żywy z NAJWIĘKSZĄ obroną
+    Creature* getDefender() const {
+        Creature* best = nullptr;
+        int bestDef = -1;
+        for (auto* c : _members) {
+            if (c && c->isAlive()) {
+                int d = c->getDefense();
+                if (d > bestDef) { bestDef = d; best = c; }
+            }
+        }
+        return best;
+    }
+
+    // Nowe: atak na inną drużynę
     void attack(Team* other) {
         if (!other) return;
-        Creature* attacker = nullptr;
-        for (auto* c : _creatures) if (c->isAlive()) { attacker = c; break; }
-        if (!attacker) return;
-
-        if (auto* defender = other->getDefender()) {
-            attacker->attack(defender);
-        }
+        Creature* atk = firstAlive();
+        Creature* def = other->getDefender();
+        if (atk && def) atk->attack(def);
     }
 
-    std::string toString() {
-        std::string s = "Team(";
-        for (auto* c : _creatures) {
-            s += c->toString();
-            s += ", ";
-        }
-        s += ")";
-        return s;
-    }
+    // Uwaga: nie-const, bo Creature::toString() u nas jest nie-const
+    std::string toString();
+
+    const std::vector<Creature*>& members() const { return _members; }
 };

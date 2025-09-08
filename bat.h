@@ -1,33 +1,25 @@
 #pragma once
 #include "creature.h"
+#include <string>
+#include <iostream>
 
 class Bat : public virtual Creature {
-private:
-    int _wingSpan{0};
-    int _flightSpeed{0};
+    int _wingSpan;
+    int _flightSpeed;
 
 public:
-    Bat(std::string name, int wingSpan, int flightSpeed)
-        : Creature(std::move(name), 40), _wingSpan(wingSpan), _flightSpeed(flightSpeed) {}
+    Bat(const std::string& name, int wingSpan, int flightSpeed);
 
     int  getWingSpan() const { return _wingSpan; }
     int  getFlightSpeed() const { return _flightSpeed; }
-    void changeFlightSpeed(int newSpeed) { _flightSpeed = newSpeed; }
+    void changeFlightSpeed(int v);
+    void changeWingSpan(int w);
 
-    void introduce() override {
-        Creature::introduce();
-        std::cout << "I am a bat with wingspan " << _wingSpan
-                  << " and flight speed " << _flightSpeed << ".\n";
-    }
+    int getAttack()  const override;
+    int getDefense() const override;
+    std::string getSpecies() const override { return "Bat"; }
 
-    void attack(Creature* opponent) override {
-        if (!opponent) return;
-        opponent->decreaseHealth(5); // 40 -> 35 => 87% (zgodnie z testem)
-    }
-
-    std::string toString() override {
-        return "Bat(" + Creature::toString()
-             + ", wingspan: " + std::to_string(_wingSpan)
-             + ", flightSpeed: " + std::to_string(_flightSpeed) + ")";
-    }
+    void introduce() override;        // bez const
+    std::string toString() override;  // bez const
+    void attack(Creature* opponent) override;
 };

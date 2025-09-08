@@ -1,38 +1,37 @@
 #pragma once
 #include <string>
-#include <iostream>
+#include <iostream> // test_creature używa std::cout po samym #include "creature.h"
 
 class Creature {
 protected:
-    std::string _name{};
-    int _health{0};
-    int _maxHealth{0};
+    std::string _name;
+    int _health;
+    int _maxHealth;
 
 public:
-    Creature(std::string name, int maxHealth)
-        : _name(std::move(name)), _health(maxHealth), _maxHealth(maxHealth) {}
-
+    explicit Creature(std::string name, int maxHealth = 40);
     virtual ~Creature() = default;
 
-    void decreaseHealth(int amount) {
-        _health -= amount;
-        if (_health < 0) _health = 0;
-    }
+    // podstawowe gettery
+    const std::string& getName() const;
+    int  getHealth() const;
+    int  getMaxHealth() const;
+    int  getHealthPercentage() const;   // 0..100
+    bool isAlive() const;
 
-    bool isAlive() const { return _health > 0; }
-    int  getHealthPercentage() const { return static_cast<int>(100.0 * _health / _maxHealth); }
-    int  getMaxHealth() const { return _maxHealth; }
+    // obrażenia
+    void takeDamage(int amount);
+    void decreaseHealth(int amount);    // alias
 
-    virtual void introduce() {
-        std::cout << "I am Creature named " << _name
-                  << " and I have " << getHealthPercentage() << "% of health.\n";
-    }
+    // informacyjne (UWAGA: bez const, by zgadzało się z testem)
+    virtual void introduce();
+    virtual std::string toString();
 
-    virtual std::string toString() {
-        return "Creature(name: " + _name + ", health: " + std::to_string(_health)
-             + ", maxHealth: " + std::to_string(_maxHealth) + ")";
-    }
+    // interfejs walki — domyślne implementacje, żeby klasy testowe nie były abstrakcyjne
+    virtual int getAttack()  const;          // domyślnie 0
+    virtual int getDefense() const;          // domyślnie 0
+    virtual std::string getSpecies() const;  // domyślnie "Creature"
 
-    // Każde stworzenie definiuje swój atak.
-    virtual void attack(Creature* opponent) = 0;
+    // prosty atak – domyślnie nic
+    virtual void attack(Creature* opponent);
 };
